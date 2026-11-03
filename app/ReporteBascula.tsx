@@ -348,6 +348,41 @@ export default function ReporteBascula({
   const [columnas, setColumnas] = useState<string[]>([]);
   const [errorArchivo, setErrorArchivo] = useState<string | null>(null);
   const colRef = useRef<(nombre: string) => string>((nombre) => nombre);
+  const [guardando, setGuardando] = useState(false);
+  const [mensajeGuardado, setMensajeGuardado] = useState<
+    { tipo: "ok" | "error"; texto: string } | null
+  >(null);
+
+  async function guardarRegistros() {
+    setGuardando(true);
+    setMensajeGuardado(null);
+    try {
+      const respuesta = await fetch("/api/registros", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          propias: datosAAnalizar,
+          revision: datosARevisar,
+          columnaConsecutivo: colRef.current("Numero Consecutivo"),
+        }),
+      });
+      const resultado = await respuesta.json();
+      if (!respuesta.ok) throw new Error(resultado.error);
+      setMensajeGuardado({
+        tipo: "ok",
+        texto: `Se guardaron ${resultado.guardados} registros${
+          resultado.omitidas ? ` (${resultado.omitidas} sin consecutivo omitidos)` : ""
+        }.`,
+      });
+    } catch (error) {
+      setMensajeGuardado({
+        tipo: "error",
+        texto: error instanceof Error ? error.message : "No fue posible guardar.",
+      });
+    } finally {
+      setGuardando(false);
+    }
+  }
   const [edicion, setEdicion] = useState<{
     indice: number;
     valores: ReporteRow;
@@ -495,15 +530,29 @@ export default function ReporteBascula({
             </button>
             <button
               type="button"
-              className="ml-2 inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700"
+              disabled={guardando || datosAAnalizar.length + datosARevisar.length === 0}
+              className="ml-2 inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+              onClick={guardarRegistros}
             >
-              Guardar
+              {guardando ? "Guardando..." : "Guardar"}
             </button>
           </div>
         </div>
       </header>
 
       <main className="mx-auto w-full max-w-[96%] space-y-4 py-6">
+        {mensajeGuardado && (
+          <p
+            role={mensajeGuardado.tipo === "error" ? "alert" : "status"}
+            className={`rounded-lg border px-4 py-3 text-sm ${
+              mensajeGuardado.tipo === "error"
+                ? "border-red-200 bg-red-50 text-red-700"
+                : "border-green-200 bg-green-50 text-green-700"
+            }`}
+          >
+            {mensajeGuardado.texto}
+          </p>
+        )}
         {errorArchivo && (
           <p
             role="alert"
