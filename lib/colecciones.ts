@@ -1,4 +1,5 @@
-import * as fs from 'fs';/* El * en un import hace referencia a importar toda la biblioteca. */
+import * as fs from 'fs';
+import * as path from 'path';/* El * en un import hace referencia a importar toda la biblioteca. */
 import {Placa, Mina, Tarifa, TipoMina, TipoVehiculo, Rango} from "./tipos";
 
 /**
@@ -61,7 +62,7 @@ export function cargarMinasDesdeCSV(
 }
 
 
-export let minas = cargarMinasDesdeCSV('lib/Minas_Mineral.csv')
+export let minas = cargarMinasDesdeCSV(path.join(process.cwd(), 'lib', 'Minas_Mineral.csv'))
 
 /* Función cargarPlacasDesdeCSV */
 
