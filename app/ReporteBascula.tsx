@@ -536,6 +536,16 @@ export default function ReporteBascula({
             >
               {guardando ? "Guardando..." : "Guardar"}
             </button>
+            <button
+              type="button"
+              className="ml-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50"
+              onClick={async () => {
+                await fetch("/api/auth/logout", { method: "POST" });
+                window.location.href = "/login";
+              }}
+            >
+              Cerrar sesión
+            </button>
           </div>
         </div>
       </header>
