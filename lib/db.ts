@@ -14,14 +14,3 @@ export function getPool(): Pool {
   globalDb.pool ??= crearPool();
   return globalDb.pool;
 }
-
-export async function asegurarTabla(): Promise<void> {
-  await getPool().query(`
-    CREATE TABLE IF NOT EXISTS registros_bascula (
-      numero_consecutivo TEXT PRIMARY KEY,
-      estado TEXT NOT NULL CHECK (estado IN ('propia', 'revision')),
-      datos JSONB NOT NULL,
-      actualizado_en TIMESTAMPTZ NOT NULL DEFAULT now()
-    )
-  `);
-}

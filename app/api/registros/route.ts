@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
-import { asegurarTabla, getPool } from "@/lib/db";
+import { getPool } from "@/lib/db";
+import { valoresRegistro } from "@/lib/registros";
 
 type Fila = Record<string, unknown>;
-type Cuerpo = { propias?: Fila[]; revision?: Fila[]; columnaConsecutivo?: string };
+type Cuerpo = { propias?: Fila[] };
 
 export async function POST(request: Request) {
   let cuerpo: Cuerpo;
@@ -12,38 +13,55 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Cuerpo inválido." }, { status: 400 });
   }
 
-  const { propias, revision, columnaConsecutivo } = cuerpo;
-  if (
-    !Array.isArray(propias) ||
-    !Array.isArray(revision) ||
-    typeof columnaConsecutivo !== "string"
-  ) {
+  if (!cuerpo || !Array.isArray(cuerpo.propias)) {
     return NextResponse.json({ error: "Datos incompletos." }, { status: 400 });
   }
 
-  const lotes: { estado: string; fila: Fila; consecutivo: string }[] = [];
+  const lotes: (string | number | null)[][] = [];
   let omitidas = 0;
-  for (const [estado, filas] of [["propia", propias], ["revision", revision]] as const) {
-    const campo = estado === "propia" ? "Numero Consecutivo" : columnaConsecutivo;
-    for (const fila of filas) {
-      const consecutivo = String(fila?.[campo] ?? "").trim();
-      if (consecutivo) lotes.push({ estado, fila, consecutivo });
-      else omitidas++;
+  try {
+    for (const [indice, fila] of cuerpo.propias.entries()) {
+      if (!fila || typeof fila !== "object" || Array.isArray(fila)) {
+        return NextResponse.json({ error: `Fila ${indice + 1} inválida.` }, { status: 400 });
+      }
+      if (!String(fila["Numero Consecutivo"] ?? "").trim()) {
+        omitidas++;
+        continue;
+      }
+      lotes.push(valoresRegistro(fila, indice));
     }
+  } catch (error) {
+    return NextResponse.json(
+      { error: error instanceof Error ? error.message : "Datos inválidos." },
+      { status: 400 }
+    );
   }
 
   try {
-    await asegurarTabla();
     const cliente = await getPool().connect();
     try {
       await cliente.query("BEGIN");
-      for (const { estado, fila, consecutivo } of lotes) {
+      for (const valores of lotes) {
         await cliente.query(
-          `INSERT INTO registros_bascula (numero_consecutivo, estado, datos)
-           VALUES ($1, $2, $3)
+          `INSERT INTO registros_placas_propias (
+             numero_consecutivo, item, fecha_registro, fecha_salida, placa_vehiculo,
+             tipo_vehiculo, propiedad, nombre_conductor, hora_registro, hora_salida,
+             peso_entrada, peso_salida, peso_neto, sobre_peso, sobre_peso_ton,
+             rango, tarifa, facturacion
+           ) VALUES (
+             $1, $2, $3, $4, $5, $6, $7, $8, $9, $10,
+             $11, $12, $13, $14, $15, $16, $17, $18
+           )
            ON CONFLICT (numero_consecutivo)
-           DO UPDATE SET estado = EXCLUDED.estado, datos = EXCLUDED.datos, actualizado_en = now()`,
-          [consecutivo, estado, JSON.stringify(fila)]
+           DO UPDATE SET item = EXCLUDED.item, fecha_registro = EXCLUDED.fecha_registro,
+             fecha_salida = EXCLUDED.fecha_salida, placa_vehiculo = EXCLUDED.placa_vehiculo,
+             tipo_vehiculo = EXCLUDED.tipo_vehiculo, propiedad = EXCLUDED.propiedad,
+             nombre_conductor = EXCLUDED.nombre_conductor, hora_registro = EXCLUDED.hora_registro,
+             hora_salida = EXCLUDED.hora_salida, peso_entrada = EXCLUDED.peso_entrada,
+             peso_salida = EXCLUDED.peso_salida, peso_neto = EXCLUDED.peso_neto,
+             sobre_peso = EXCLUDED.sobre_peso, sobre_peso_ton = EXCLUDED.sobre_peso_ton,
+             rango = EXCLUDED.rango, tarifa = EXCLUDED.tarifa, facturacion = EXCLUDED.facturacion`,
+          valores
         );
       }
       await cliente.query("COMMIT");

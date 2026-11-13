@@ -63,3 +63,5 @@ Tarifa: Moneda sin decimales
 Facturacion: Moneda sin decimales
 
 Las columnas no mencionadas no la agregues en la tabla final de registro de placas propias.
+
+Al guardar, los registros de placas propias se insertan o actualizan por número consecutivo en `registros_placas_propias`. Los registros de revisión manual no se guardan. Las fechas del reporte se interpretan como mes/día/año; también se acepta el formato ISO año-mes-día.

@@ -362,8 +362,6 @@ export default function ReporteBascula({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           propias: datosAAnalizar,
-          revision: datosARevisar,
-          columnaConsecutivo: colRef.current("Numero Consecutivo"),
         }),
       });
       const resultado = await respuesta.json();
@@ -372,7 +370,7 @@ export default function ReporteBascula({
         tipo: "ok",
         texto: `Se guardaron ${resultado.guardados} registros${
           resultado.omitidas ? ` (${resultado.omitidas} sin consecutivo omitidos)` : ""
-        }.`,
+        }.${datosARevisar.length ? ` ${datosARevisar.length} registros de revisión manual no se guardaron.` : ""}`,
       });
     } catch (error) {
       setMensajeGuardado({
