@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as XLSX from "xlsx";
 import {
   calcularPesoNeto,
@@ -345,6 +345,7 @@ export default function ReporteBascula({
   const [resultado, setResultado] = useState<Mina | null>(null);
   const [datosARevisar, setDatosARevisar] = useState<ReporteRow[]>([]);
   const [datosAAnalizar, setDatosAAnalizar] = useState<ReporteRow[]>([]);
+  const [datosBaseDatos, setDatosBaseDatos] = useState<ReporteRow[]>([]);
   const [columnas, setColumnas] = useState<string[]>([]);
   const [errorArchivo, setErrorArchivo] = useState<string | null>(null);
   const colRef = useRef<(nombre: string) => string>((nombre) => nombre);
@@ -381,20 +382,38 @@ export default function ReporteBascula({
       setGuardando(false);
     }
   }
+
+  async function cargarRegistrosBaseDatos() {
+    try {
+      const respuesta = await fetch("/api/registros", {
+        method: "GET",
+      });
+      const resultado = await respuesta.json();
+      if (!respuesta.ok) throw new Error(resultado.error);
+      setDatosBaseDatos(resultado.registros || []);
+    } catch (error) {
+      console.error("Error al cargar registros:", error);
+    }
+  }
+
+  useEffect(() => {
+    cargarRegistrosBaseDatos();
+  }, []);
   const [edicion, setEdicion] = useState<{
     indice: number;
     valores: ReporteRow;
   } | null>(null);
-  const [pestana, setPestana] = useState<"propias" | "revision">("propias");
+  const [pestana, setPestana] = useState<"propias" | "revision" | "basedatos">("propias");
   const [busqueda, setBusqueda] = useState("");
   const [fechaFiltro, setFechaFiltro] = useState("");
   const inputArchivo = useRef<HTMLInputElement>(null);
 
   const enRevision = pestana === "revision";
-  const filasPestana = enRevision ? datosARevisar : datosAAnalizar;
-  const columnaFecha = enRevision
-    ? colRef.current("Fecha Registro")
-    : "Fecha Registro";
+  const enBaseDatos = pestana === "basedatos";
+  const filasPestana = enBaseDatos ? datosBaseDatos : (enRevision ? datosARevisar : datosAAnalizar);
+  const columnaFecha = enRevision || enBaseDatos
+    ? "fecha_registro"
+    : colRef.current("Fecha Registro");
   const fechas = unicos(filasPestana.map((f) => mostrarValor(f[columnaFecha])));
   const textoBusqueda = busqueda.trim().toLocaleLowerCase();
   const filasFiltradas = filasPestana.filter(
@@ -599,6 +618,7 @@ export default function ReporteBascula({
             [
               ["propias", "Registros placas nuestras", datosAAnalizar.length],
               ["revision", "Revisión manual", datosARevisar.length],
+              ["basedatos", "Registros en base de datos", datosBaseDatos.length],
             ] as const
           ).map(([id, titulo, total]) => (
             <button
@@ -668,6 +688,12 @@ export default function ReporteBascula({
                   editarFila(datosARevisar.indexOf(filasFiltradas[i])),
               }}
               mensajeVacio="No hay registros pendientes de revisión manual."
+            />
+          ) : enBaseDatos ? (
+            <TablaReporte
+              filas={filasFiltradas}
+              columnas={COLUMNAS_FINALES}
+              mensajeVacio="No hay registros en la base de datos."
             />
           ) : (
             <TablaReporte

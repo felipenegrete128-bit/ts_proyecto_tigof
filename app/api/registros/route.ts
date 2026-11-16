@@ -5,6 +5,50 @@ import { valoresRegistro } from "@/lib/registros";
 type Fila = Record<string, unknown>;
 type Cuerpo = { propias?: Fila[] };
 
+export async function GET() {
+  try {
+    const cliente = await getPool().connect();
+    try {
+      const resultado = await cliente.query(
+        `SELECT 
+          numero_consecutivo,
+          item,
+          fecha_registro,
+          fecha_salida,
+          placa_vehiculo,
+          tipo_vehiculo,
+          propiedad,
+          nombre_conductor,
+          hora_registro,
+          hora_salida,
+          peso_entrada,
+          peso_salida,
+          peso_neto,
+          sobre_peso,
+          sobre_peso_ton,
+          rango,
+          tarifa,
+          facturacion
+        FROM registros_placas_propias
+        ORDER BY fecha_registro DESC, hora_registro DESC`
+      );
+      
+      return NextResponse.json({
+        registros: resultado.rows,
+        total: resultado.rows.length,
+      });
+    } finally {
+      cliente.release();
+    }
+  } catch (error) {
+    console.error("Error al obtener registros:", error);
+    return NextResponse.json(
+      { error: "No fue posible obtener los registros de la base de datos." },
+      { status: 500 }
+    );
+  }
+}
+
 export async function POST(request: Request) {
   let cuerpo: Cuerpo;
   try {
