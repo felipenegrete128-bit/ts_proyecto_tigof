@@ -1,6 +1,6 @@
 # Mostrar información de excel a tabla
 
-A partir de los datos del reporte de báscula, aplicar todas las funciones de filtrado propias para mostrar una tabla con todos los datos de filtrado. <!-- Agregar descripción que debe diferenciar dependiendo del nombre del archivo si se ejecutan las funciones para Mineral o para Estéril. Definir en este apartado que cuando no se especifique se debe aplicar para ambos. -->
+A partir de los datos del reporte de báscula, aplicar todas las funciones de filtrado propias para mostrar una tabla con todos los datos de filtrado. Si desde el portal se escoge cargar "Mineral" se aplican a dicho archivo las funciones de Mineral, si por el contrario se escoge cargar "Esteril" se aplican a dicho archivo las funciones de Esetril. <!-- Agregar descripción que debe diferenciar dependiendo del nombre del archivo si se ejecutan las funciones para Mineral o para Estéril. Definir en este apartado que cuando no se especifique se debe aplicar para ambos. -->
 
 ## Primera limpieza
 
