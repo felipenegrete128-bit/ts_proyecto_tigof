@@ -6,3 +6,5 @@ Rango;Tipo Vehiculo;Tarifa;Ano;Tipo
 3,1 a 8;Sencilla;55188;2026;Superficie
 8,1 a 20;Sencilla;55188;2026;Superficie
 8,1 a 20;Doble_troque;25420;2026;Socavón
+0 a 3;Doble_troque;12710;2026;Socavón
+3,1 a 8;Doble_troque;15020;2026;Socavón

@@ -47,7 +47,11 @@ export function encontrarMina(mina:string, minas:Mina[]):Mina{//Aquí se busca q
         "ASM-2026-018 TP LA PALMICHALA 8.0≤Au<15.0 g/t":"La Palmichala",
         "PM-00-1 OUTSOURCING SK 3-7":"Sk 3-7",
         "ASM-2026-016 EMP PROYECTO MATUNA BAJO TENOR" : "Matuna",
-        "EMP ASM-2025-010 MONTAROCA MEDIO TENOR" : "Montaroca"
+        "EMP ASM-2025-010 MONTAROCA MEDIO TENOR" : "Montaroca",
+        "PM-117-2 UPM EXPLOTACIONES GOLD MEDIO TENOR" : "Explotaciones Gold",
+        "GOLDEN BEAK - ACOPIO" : "Golden Beak - Acopio",
+        "ASM-2026-018 TP LA PALMICHALA 2.3≤Au<8.0 g/t" : "La Palmichala",
+        "ASM-2026-016 EMP PROYECTO MATUNA MEDIO TENOR" : "Matuna"
     }
     if(mina in aliasMinas){
         mina = aliasMinas[mina];//Accede al valor mapeado
